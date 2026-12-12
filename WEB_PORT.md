@@ -1,48 +1,44 @@
 # StoryPad Web Port
 
-This branch starts the web-platform port while preserving the existing Flutter application.
+This branch now contains an isolated browser-first notes MVP alongside the original native StoryPad app.
 
-## Current status
+## Browser MVP
 
-- [x] Add the Flutter web entry page.
-- [x] Add a web app manifest and scalable app icon.
-- [x] Add a GitHub Actions web-build job so browser compiler blockers are visible on the pull request.
-- [ ] Replace or abstract the native-only database layer for browsers.
-- [ ] Remove direct browser-incompatible platform and filesystem calls from the startup path.
-- [ ] Audit plugins and conditionally disable/adapt unsupported device features.
-- [ ] Add browser-compatible attachment storage and import/export.
-- [ ] Test the app in desktop and mobile browsers.
-- [ ] Verify installability and offline behavior before describing this as a finished PWA.
+The browser build uses a separate entry point, `lib/web_main.dart`, so native ObjectBox and device-only app startup are not pulled into the browser compilation. The initial browser experience supports:
+
+- Creating, editing, searching, and deleting text notes.
+- Automatic saving while typing.
+- Reopening the browser and finding previously saved notes on the same browser profile.
+- Responsive layouts for narrow and wide screens.
+
+Notes are currently stored in browser local storage. This is an initial persistence layer with browser storage limits; it is not yet IndexedDB, encrypted storage, cloud sync, or a substitute for a verified backup. Clearing browser site data can remove these notes. Do not store sensitive information in this MVP.
 
 ## Build
 
-The web target uses the existing Flutter web entry point. With the Flutter SDK version pinned in `.tool-versions`:
+With the Flutter SDK version pinned in `.tool-versions`:
 
 ```sh
 flutter pub get
-flutter build web --release
+flutter build web --release --target lib/web_main.dart
 ```
 
-Then serve the contents of `build/web` over HTTP(S). Do not open `index.html` directly from the filesystem.
+Serve `build/web` over HTTP(S). Do not open `index.html` directly from the filesystem.
 
-## Known architectural blockers
+## Architecture and next steps
 
-The current application is not yet browser-compatible:
+The original `lib/main.dart` application remains the native app entry point and continues to use ObjectBox. The browser MVP deliberately has its own entry point and note model/store; this avoids loading native-only code into the web build while the full application database is being ported.
 
-1. The main startup path imports and calls `dart:io` APIs, including `Platform.is*`, `Directory`, and `File`. Browsers do not expose the native filesystem, and `Platform.is*` is unsupported on web.
-2. The application database is tightly coupled to ObjectBox. The current ObjectBox Flutter package documents Android, iOS, macOS, Linux, and Windows support, but not browser support. A browser persistence implementation is therefore required.
-3. The existing `lib/core/databases/adapters/sqlite` implementation is only a placeholder and throws `UnimplementedError`; it is not a ready web database.
-4. Several integrations are device-specific (biometrics, native app icons, local notifications, file pickers, maps, purchases, audio/video, and native sharing). Each needs a web implementation, a browser-compatible plugin, or a deliberate web fallback.
+This is a practical first milestone, not the complete StoryPad web port. The next stages are:
 
-These are application architecture tasks, not problems solved by adding a manifest. The web build job is intentionally an early diagnostic gate; it may fail until the blockers above are addressed.
+1. Replace local-storage persistence with IndexedDB and add storage tests.
+2. Reuse StoryPad's existing note model, editor, and visual components through a platform-neutral repository boundary.
+3. Add tags, archives, richer note content, and attachments.
+4. Adapt browser file handling and audit web support for each plugin.
+5. Add optional cloud backup/sync and evaluate end-to-end encryption as a separate security design.
+6. Validate installation, offline behavior, accessibility, and browser compatibility.
 
-## Porting order
+## Known native-app blockers
 
-1. Introduce a platform abstraction and a browser-safe startup path.
-2. Implement browser persistence and migrate model access away from direct ObjectBox types.
-3. Adapt file/attachment handling to browser APIs and browser storage.
-4. Audit each plugin and add web-safe fallbacks.
-5. Build, test, and tune responsive layouts.
-6. Validate PWA installation, update behavior, and offline behavior.
+The original application still has native-only dependencies and startup code, including ObjectBox FFI, `dart:io` filesystem operations, and device-specific integrations. The standard `lib/main.dart` entry point is therefore not the browser target yet. The GitHub Actions browser job explicitly builds `lib/web_main.dart`; native tests and analysis continue to cover the original app.
 
-The manifest is initial installation metadata only. It does not by itself provide offline caching or guarantee data durability.
+The web manifest is installation metadata only. It does not itself provide offline caching or guarantee data durability.

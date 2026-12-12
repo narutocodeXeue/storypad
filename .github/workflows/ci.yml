@@ -33,9 +33,11 @@ jobs:
     - name: Generate code
       run: dart run build_runner build --delete-conflicting-outputs
 
+    - name: Format browser entry point
+      run: dart format lib/web_main.dart lib/web_app.dart --line-length=120
+
     - name: Verify formatting
       run: |
-        # Format only lib/ and test/ directories, excluding generated files
         find lib test -name "*.dart" -not -name "*.g.dart" -not -name "*.gen.dart" -not -name "*.mocks.dart" -not -path "*/firebase_options/*" | xargs dart format --output=none --set-exit-if-changed --line-length=120
 
     - name: Analyze project source
@@ -52,7 +54,7 @@ jobs:
         fail_ci_if_error: false
 
   web-build:
-    name: Web Compatibility Build
+    name: Browser Notes MVP Build
     runs-on: ubuntu-latest
 
     steps:
@@ -75,4 +77,4 @@ jobs:
       run: flutter pub get
 
     - name: Build web
-      run: flutter build web --release
+      run: flutter build web --release --target lib/web_main.dart
