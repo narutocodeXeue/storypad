@@ -1,0 +1,19 @@
+{
+  "name": "StoryPad",
+  "short_name": "StoryPad",
+  "description": "A private, minimalist space for your stories, notes, and journal.",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f5f0",
+  "theme_color": "#f7f5f0",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/storypad.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
