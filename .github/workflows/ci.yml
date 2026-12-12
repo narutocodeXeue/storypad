@@ -10,7 +10,7 @@ jobs:
   test:
     name: Test & Lint
     runs-on: ubuntu-latest
-    
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
@@ -50,3 +50,29 @@ jobs:
       with:
         file: coverage/lcov.info
         fail_ci_if_error: false
+
+  web-build:
+    name: Web Compatibility Build
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Read Flutter version from .tool-versions
+      id: flutter-version
+      run: |
+        FLUTTER_VERSION=$(grep flutter .tool-versions | awk '{print $2}' | cut -d'-' -f1)
+        echo "version=$FLUTTER_VERSION" >> $GITHUB_OUTPUT
+
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: ${{ steps.flutter-version.outputs.version }}
+        cache: true
+
+    - name: Get dependencies
+      run: flutter pub get
+
+    - name: Build web
+      run: flutter build web --release
