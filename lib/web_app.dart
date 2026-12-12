@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:html' as html;
+import 'package:web/web.dart' as web;
 
 import 'package:flutter/material.dart';
 
@@ -44,7 +44,7 @@ class _WebNote {
 class _BrowserNoteStore {
   List<_WebNote> readAll() {
     try {
-      final raw = html.window.localStorage[_storageKey];
+      final raw = web.window.localStorage.getItem(_storageKey);
       if (raw == null || raw.isEmpty) return [];
       final decoded = jsonDecode(raw) as List<dynamic>;
       return decoded
@@ -57,7 +57,7 @@ class _BrowserNoteStore {
   }
 
   void writeAll(List<_WebNote> notes) {
-    html.window.localStorage[_storageKey] = jsonEncode(notes.map((note) => note.toJson()).toList());
+    web.window.localStorage.setItem(_storageKey, jsonEncode(notes.map((note) => note.toJson()).toList()));
   }
 }
 
