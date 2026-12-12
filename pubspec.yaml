@@ -75,6 +75,7 @@ dependencies:
   record: 7.1.1
   share_plus: 13.3.0
   shared_preferences: 2.5.5
+  web: ^1.1.1
   storypad_editor:
     path: packages/storypad_editor
   tar: 2.0.2
